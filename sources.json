@@ -1,0 +1,34 @@
+{
+  "_comment": [
+    "Pinned upstream sources for puikit-shaderc, the one library PuiKit loads",
+    "to compile GLSL to SPIR-V and SPIR-V to MSL, HLSL and GLSL ES.",
+    "",
+    "The single source of truth for every platform's build: no build script",
+    "restates a version or a hash. Pinned by version AND sha256; every build",
+    "verifies the hash and refuses to continue on a mismatch.",
+    "",
+    "glslang and SPIRV-Cross are pinned to the same Vulkan SDK tag, the pair",
+    "LunarG ships and tests together. Neither publishes signatures or release",
+    "assets for these tags: the hash is of GitHub's tag archive, taken when the",
+    "pin was set (see CLAUDE.md, Bumping a pinned version)."
+  ],
+  "release": "1",
+  "sources": [
+    {
+      "name": "glslang",
+      "version": "vulkan-sdk-1.4.363.0",
+      "url": "https://github.com/KhronosGroup/glslang/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+      "sha256": "cda24ec765e6d2845d106b7caa593f34127195a88524cf87821ff0088fb6edec",
+      "license_files": ["LICENSE.txt"],
+      "note": "glslang 16.x. Built without SPIRV-Tools and without HLSL input."
+    },
+    {
+      "name": "SPIRV-Cross",
+      "version": "vulkan-sdk-1.4.363.0",
+      "url": "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+      "sha256": "f708982e88b763ef5b0394ed468fc2c3628f68cdab89f2e7a946cd628c04e721",
+      "license_files": ["LICENSE"],
+      "note": "Apache-2.0. The MSL, HLSL, GLSL and reflection targets."
+    }
+  ]
+}

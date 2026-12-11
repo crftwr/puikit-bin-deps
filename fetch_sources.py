@@ -1,7 +1,12 @@
-"""Download and unpack the sources pinned in sources.json, verifying each
-SHA-256 (a mismatch stops the build). Shared by every platform's script.
+"""Download and unpack the sources pinned in sources.json for one library,
+verifying each SHA-256 (a mismatch stops the build). Shared by every
+platform's script.
 
-    python3 fetch_sources.py <cache dir>      # prints KEY=path lines
+    python3 fetch_sources.py <cache dir> [library]   # prints KEY=value lines
+
+The library defaults to puikit-shaderc. Besides each source's directory and
+version it prints the library's RELEASE and any other pin it carries (RUST,
+the toolchain puikit-resvg builds with).
 """
 import hashlib
 import json
@@ -15,8 +20,13 @@ ROOT = Path(__file__).resolve().parent
 
 def main() -> int:
     cache = Path(sys.argv[1]).resolve()
+    library = sys.argv[2] if len(sys.argv) > 2 else "puikit-shaderc"
     pins = json.loads((ROOT / "sources.json").read_text())
+    if library not in pins["libraries"]:
+        sys.exit(f"{library}: not a library in sources.json")
     for s in pins["sources"]:
+        if s["library"] != library:
+            continue
         folder = cache / "downloads" / s["name"]
         folder.mkdir(parents=True, exist_ok=True)
         archive = folder / Path(s["url"]).name
@@ -37,7 +47,8 @@ def main() -> int:
         key = s["name"].upper().replace("-", "_")
         print(f"{key}_DIR={dest}")
         print(f"{key}_VERSION={s['version']}")
-    print(f"RELEASE={pins['release']}")
+    for key, value in pins["libraries"][library].items():
+        print(f"{key.upper()}={value}")
     return 0
 
 

@@ -1,7 +1,8 @@
 # puikit-bin-deps — working notes
 
 Builds **puikit-shaderc**, the shader compiler library PuiKit loads with
-ctypes (`puikit/shaderc/_lib.py`), and publishes it as GitHub Release assets.
+ctypes (`puikit/shaderc/_lib.py`), and **puikit-resvg**, the SVG decoder
+(`puikit/_resvg.py`), and publishes them as GitHub Release assets.
 Modelled on `crftwr/xefm-bin-deps`.
 
 ## Invariants
@@ -29,13 +30,33 @@ Modelled on `crftwr/xefm-bin-deps`.
    a Python of the library's architecture (on a Windows-on-ARM machine an x64
    Python for the x64 DLL).
 
+## puikit-resvg
+
+- resvg's own C API (`resvg-capi` crate), no shim; built with resvg's
+  `production` profile and its `Cargo.lock` (`--locked`). The Rust toolchain
+  is pinned in sources.json (`libraries.puikit-resvg.rust`) and installed by
+  rustup into `.cache` (nothing outside the repository changes).
+- Invariants 1, 3 and 6 hold as for shaderc: only `resvg_*` exported (a Rust
+  cdylib exports nothing else; the builds check it); macOS links only
+  `/usr/lib`, Windows has the CRT static (`+crt-static`) and imports only
+  Windows DLLs; `resvg/check.py` renders a button with `<text>` and writes
+  `manifest.json`. There is no ABI number: PuiKit checks for the functions it
+  calls, and a resvg bump that changes a signature needs a PuiKit release.
+- `resvg/licenses.py` copies every linked crate's LICENSE/COPYING/NOTICE
+  (from `cargo tree` + `cargo metadata`) into `licenses/<crate>-<version>/`
+  and fails when one has none. Check the list for GPL on a bump.
+- Tag: `puikit-resvg-<resvg version>-<release>`; PuiKit pins it in
+  `scripts/fetch_resvg.py`.
+
 ## Building
 
 - macOS: `sh macos/build.sh`. CMake and Ninja come from PyPI into
   `.cache/venv`. Universal arm64 + x86_64, deployment target 14.0 (XeFM's
   floor). The x86_64 slice can be checked under Rosetta with
   `arch -x86_64 python3 check/check.py <dylib>`.
-- Windows: `windows\build.ps1 -Arch x64|arm64 -Python <python of that arch>`.
+- macOS, puikit-resvg: `sh macos/build_resvg.sh` (rustup into `.cache`).
+- Windows: `windows\build.ps1 -Arch x64|arm64 -Python <python of that arch>`
+  (puikit-resvg: `windows\build_resvg.ps1`, same arguments).
   Needs Visual Studio Build Tools with the C++ workload (and
   `VC.Tools.ARM64` for arm64). An ARM64 host cross-compiles x64. The zip is
   written by Python's zipfile: PowerShell 5.1's `Compress-Archive` puts `\`

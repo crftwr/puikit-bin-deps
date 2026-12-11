@@ -1,34 +1,64 @@
 {
   "_comment": [
-    "Pinned upstream sources for puikit-shaderc, the one library PuiKit loads",
-    "to compile GLSL to SPIR-V and SPIR-V to MSL, HLSL and GLSL ES.",
+    "Pinned upstream sources for the libraries PuiKit loads with ctypes:",
+    "puikit-shaderc (glslang + SPIRV-Cross: GLSL to SPIR-V, SPIR-V to MSL,",
+    "HLSL and GLSL ES) and puikit-resvg (resvg's C API: SVG to pixels).",
     "",
     "The single source of truth for every platform's build: no build script",
     "restates a version or a hash. Pinned by version AND sha256; every build",
-    "verifies the hash and refuses to continue on a mismatch.",
+    "verifies the hash and refuses to continue on a mismatch. Each source names",
+    "the library it builds, and each library counts its own releases.",
     "",
     "glslang and SPIRV-Cross are pinned to the same Vulkan SDK tag, the pair",
-    "LunarG ships and tests together. Neither publishes signatures or release",
-    "assets for these tags: the hash is of GitHub's tag archive, taken when the",
-    "pin was set (see CLAUDE.md, Bumping a pinned version)."
+    "LunarG ships and tests together. Neither they nor resvg publish signatures",
+    "for these tags: the hash is of GitHub's tag archive, taken when the pin was",
+    "set (see CLAUDE.md, Bumping a pinned version). resvg's own Cargo.lock pins",
+    "every crate it builds from, checked by cargo (--locked); the Rust toolchain",
+    "is pinned here too, installed into .cache by rustup."
   ],
-  "release": "1",
+  "libraries": {
+    "puikit-shaderc": {
+      "release": "1"
+    },
+    "puikit-resvg": {
+      "release": "1",
+      "rust": "1.100.1"
+    }
+  },
   "sources": [
     {
       "name": "glslang",
       "version": "vulkan-sdk-1.4.363.0",
       "url": "https://github.com/KhronosGroup/glslang/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
       "sha256": "cda24ec765e6d2845d106b7caa593f34127195a88524cf87821ff0088fb6edec",
-      "license_files": ["LICENSE.txt"],
-      "note": "glslang 16.x. Built without SPIRV-Tools and without HLSL input."
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "note": "glslang 16.x. Built without SPIRV-Tools and without HLSL input.",
+      "library": "puikit-shaderc"
     },
     {
       "name": "SPIRV-Cross",
       "version": "vulkan-sdk-1.4.363.0",
       "url": "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
       "sha256": "f708982e88b763ef5b0394ed468fc2c3628f68cdab89f2e7a946cd628c04e721",
-      "license_files": ["LICENSE"],
-      "note": "Apache-2.0. The MSL, HLSL, GLSL and reflection targets."
+      "license_files": [
+        "LICENSE"
+      ],
+      "note": "Apache-2.0. The MSL, HLSL, GLSL and reflection targets.",
+      "library": "puikit-shaderc"
+    },
+    {
+      "library": "puikit-resvg",
+      "name": "resvg",
+      "version": "0.51.0",
+      "url": "https://github.com/linebender/resvg/archive/refs/tags/v0.51.0.tar.gz",
+      "sha256": "ea1217acbbc07a5260ebf824503cb75d4080493485235cbe67f97e7921b076ba",
+      "license_files": [
+        "LICENSE-MIT",
+        "LICENSE-APACHE"
+      ],
+      "note": "MIT OR Apache-2.0. The C API crate (crates/c-api) with its default features: text with system fonts, SVGZ, raster images."
     }
   ]
 }
